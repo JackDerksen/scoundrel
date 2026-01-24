@@ -37,16 +37,15 @@ Monster strength equals card value (J=11, Q=12, K=13, A=14).
 - **Fighting bare-handed**: Take damage equal to the monster's full strength
 - **Fighting with a weapon**: Take damage equal to (Monster Strength - Weapon Value), minimum 0
 
-**Weapon Degradation**: After slaying a monster with a weapon, that weapon can only be used against weaker monsters (lower value than the one just defeated).
-
 **⚔️ Weapons (♦ Diamonds)**
 
 Equip a weapon by selecting it. Your new weapon replaces any previously equipped weapon.
 
+**Weapon Degradation**: After slaying a monster with a weapon, that weapon can only be used against weaker monsters (lower value than the one you just defeated).
+
 **🧪 Potions (♥ Hearts)**
 
-Heals you for the card's value, up to a maximum of 20 HP.
-**Limit**: You can only use one potion per room. Selecting a second potion in the same room wastes it.
+Heals you for the card's value, up to a maximum of 20 HP. Be careful! You can only use one potion per room. Selecting a second potion in the same room wastes it.
 
 ### Winning & Losing
 
@@ -55,13 +54,11 @@ Heals you for the card's value, up to a maximum of 20 HP.
 
 ## Controls
 **Main Menu**
-
 - `start` - Begin a new game
 - `exit` / `quit` - Exit the game
 - `Ctrl+Q` - Quick exit
 
 **During Gameplay**
-
 - `f` - Face the current room
 - `s` - Skip the current room (once per two rooms)
 - `1-4` - Select a card by number
