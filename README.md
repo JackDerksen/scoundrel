@@ -11,7 +11,7 @@ runs end with you face-down on the dungeon floor, but that's half the fun!
 </p>
 
 <p align="center">
-  <img src="assets/mid-room.png" alt="A run in room 6: the health bar previews a fight, and a 5 of diamonds sits under the three monsters it has slain" width="100%">
+  <img src="assets/mid-room.png" alt="A run in room 3: the health bar previews a potion, and a 5 of diamonds sits under the two monsters it has slain" width="100%">
 </p>
 
 ## Quick start
@@ -159,8 +159,8 @@ damage = "#FB4934"
 - **Changes** take effect the next time you start the game. A broken config stops Scoundrel
   before the game opens, with a message naming the file and the key at fault.
 
-The palette keys match Cloak's, so a Cloak theme's `[palette]` table can be pasted under
-`[theme]` as it is, or Cloak can write Scoundrel's theme for you.
+The palette keys match those of [Cloak](https://github.com/JackDerksen/cloak), so a Cloak theme's `[palette]`
+table can be pasted under `[theme]` as it is, or Cloak can write Scoundrel's theme for you.
 
 ## Strategy tips
 

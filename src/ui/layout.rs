@@ -48,6 +48,9 @@ fn v_gaps(card: CardSize) -> [Flex; 5] {
 }
 /// Order in which spare rows are handed out (indices into `v_gaps`).
 const V_PRIORITY: [usize; 5] = [1, 0, 4, 2, 3];
+/// Narrowest room-to-weapon gap that gets a divider: the card shadow, then a clear column on
+/// each side of the line.
+const MIN_DIVIDER_GAP: i32 = 5;
 /// Columns kept clear on each side.
 const MIN_SIDE_MARGIN: i32 = 2;
 
@@ -149,6 +152,15 @@ impl Layout {
         })
     }
 
+    /// Column of the divider between the room and the weapon area, centred in the gap.
+    /// `None` when the gap is too narrow to fit it without crowding the cards, as in the
+    /// compact layout.
+    pub fn divider_x(&self) -> Option<i32> {
+        let room_right = self.room[ROOM_SIZE - 1].0 + self.card.w();
+        let gap = self.weapon.0 - room_right;
+        (gap >= MIN_DIVIDER_GAP).then_some(room_right + gap / 2)
+    }
+
     pub fn slot_rect(&self, slot: usize) -> Rect {
         let (x, y) = self.room[slot];
         Rect::new(x, y - 1, self.card.w(), self.card.h() + 1)
@@ -192,6 +204,13 @@ mod tests {
     }
 
     #[test]
+    fn divider_only_where_it_fits() {
+        assert_eq!(Layout::compute(80, 24).unwrap().divider_x(), None);
+        assert!(Layout::compute(120, 32).unwrap().divider_x().is_some());
+        assert!(Layout::compute(160, 45).unwrap().divider_x().is_some());
+    }
+
+    #[test]
     fn minimum_size_is_exact() {
         let (w, h) = Layout::min_size();
         assert!(Layout::compute(w as u16, h as u16).is_some());
@@ -213,6 +232,11 @@ mod tests {
                 );
                 assert!(c.y >= 0 && c.bottom() <= h as i32, "{w}x{h}");
                 assert_eq!(l.footer_y, c.bottom() - 1, "{w}x{h}");
+                // The divider sits clear of the last room card and of the weapon.
+                if let Some(d) = l.divider_x() {
+                    assert!(d > l.room[ROOM_SIZE - 1].0 + l.card.w() + 1, "{w}x{h}");
+                    assert!(d < l.weapon.0 - 1, "{w}x{h}");
+                }
                 let (fx, _) = l.fan_pos(MAX_FANNED);
                 assert!(fx + l.card.w() <= c.right(), "{w}x{h}");
             }

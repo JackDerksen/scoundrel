@@ -291,6 +291,13 @@ impl App {
         self.draw_rule(c.x, l.header_y + 1, c.w);
 
         self.draw_health(l);
+        // A thin divider between the room and the weapon area, drawn first so cards in
+        // motion pass over it.
+        if let Some(dx) = l.divider_x() {
+            for y in l.room[0].1..l.room[0].1 + l.card.h() {
+                self.canvas.put(dx, y, '│', th.rule);
+            }
+        }
         self.draw_deck(l);
         self.draw_weapon(l);
         self.draw_room(l);
