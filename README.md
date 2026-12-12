@@ -4,11 +4,19 @@
 
 Scoundrel is a single-player card game: a deck of playing cards becomes a dungeon, and you go
 through it one room at a time. Monsters hit hard, weapons wear out and potions run short. Most
-runs end with you face-down on the dungeon floor, and that's half the fun.
+runs end with you face-down on the dungeon floor, but that's half the fun!
 
-<!-- 📸 SCREENSHOT: hero shot. The table mid-run, ideally with a weapon fan and a health preview showing. -->
+<p align="center">
+  <img src="assets/main.png" alt="The Scoundrel title screen: the name in big block letters above a hand of four cards" width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/mid-room.png" alt="A run in room 6: the health bar previews a fight, and a 5 of diamonds sits under the three monsters it has slain" width="100%">
+</p>
 
 ## Quick start
+
+After cloning the repo:
 
 ```bash
 cargo run --release
@@ -42,7 +50,7 @@ You start with **20 health**. You never get more than 20, however hard you drink
 Each room is four cards dealt face up. You have two options:
 
 1. **Face it.** Play three of the four cards, one at a time. The fourth stays behind and becomes
-   part of the next room. Once you play a card, you're committed.
+   part of the next room. Once you play a card, you're committed to facing that room.
 2. **Skip it** (`s`). The four cards go to the bottom of the deck, and you'll meet them again later.
    You can't skip two rooms in a row.
 
@@ -73,8 +81,6 @@ heals nothing and is gone.
   health and your last card was a potion, its value is added on top.
 - **Hit 0 health** and your score is minus the strength of every monster still in the dungeon.
 
-<!-- 📸 SCREENSHOT: the victory or defeat screen, with the score. -->
-
 ## Controls
 
 Everything works with the keyboard or the mouse.
@@ -101,8 +107,6 @@ Animations finish the moment you press a key, so fast players never have to wait
   The right edge shows where you'd end up: `→ 13 or 6`, weapon first.
 - **The weapon fan** shows your weapon, the monsters it has slain, and the limit it's down to.
 
-<!-- 📸 SCREENSHOT: close-up of the health preview while choosing between weapon and bare hands. -->
-
 ## Your terminal
 
 - **Size:** at least **79 × 20**. Bigger terminals get bigger cards (at **97 × 24**,
@@ -111,8 +115,6 @@ Animations finish the moment you press a key, so fast players never have to wait
 - **Fonts:** no Nerd Font required. Ghostty and WezTerm ship Nerd Font symbols, so there the suits
   use its matching card icons; everywhere else they use the plain ♠ ♣ ♦ ♥.
 - **Motion:** prefer things to stay still? Use `--reduced-motion` or `SCOUNDREL_REDUCED_MOTION=1`.
-
-<!-- 📸 SCREENSHOT (optional): the compact layout in a small terminal next to the full-size one. -->
 
 ## Configuration and themes
 
@@ -160,8 +162,6 @@ damage = "#FB4934"
 The palette keys match Cloak's, so a Cloak theme's `[palette]` table can be pasted under
 `[theme]` as it is, or Cloak can write Scoundrel's theme for you.
 
-<!-- 📸 SCREENSHOT (optional): the same table in a couple of themes, say one dark and one light. -->
-
 ## Strategy tips
 
 - **Don't waste a fresh weapon on small fry.** A new 9 spent on a 3 can only handle 2s afterwards.
@@ -179,4 +179,4 @@ The palette keys match Cloak's, so a Cloak theme's `[palette]` table can be past
 ## Credits
 
 Scoundrel the card game was designed by Zach Gage and Kurt Bieg. This is an unofficial terminal
-version, made with love and an alarming number of box-drawing characters.
+version, made with love and a ton of box-drawing characters.
