@@ -229,10 +229,11 @@ impl Game {
     }
 
     /// Final score: remaining health when you survive (plus the potion bonus at full health),
-    /// otherwise minus the strength of every monster left in the dungeon.
+    /// otherwise your final (zero or negative) health minus the strength of every monster left
+    /// in the dungeon.
     pub fn score(&self) -> i32 {
         match self.phase {
-            Phase::Dead => -self.remaining_monster_strength(),
+            Phase::Dead => self.health - self.remaining_monster_strength(),
             _ => {
                 let bonus = match self.last_played {
                     Some(c) if c.kind() == Kind::Potion && self.health == MAX_HEALTH => c.value(),
@@ -520,7 +521,9 @@ mod tests {
         g.play(1, Attack::BareHanded).unwrap();
         assert_eq!(g.phase(), Phase::Dead);
         assert_eq!(g.killer(), Some(c(Spades, 13)));
-        assert_eq!(g.score(), -(3 + 4));
+        // 20 - 14 - 13 leaves -7 health, then the 3 and 4 still in the room count against it.
+        assert_eq!(g.health(), -7);
+        assert_eq!(g.score(), -7 - (3 + 4));
         assert_eq!(g.play(2, Attack::BareHanded), Err(PlayError::GameOver));
     }
 

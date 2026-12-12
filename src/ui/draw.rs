@@ -1078,7 +1078,7 @@ impl App {
             )],
             vec![
                 span("Die:     ", t),
-                span("minus the strength of every monster still waiting.", m),
+                span("your final health minus every monster still waiting.", m),
             ],
             vec![],
             vec![
