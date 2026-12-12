@@ -1,8 +1,16 @@
 [package]
 name = "scoundrel"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
+rust-version = "1.88"
+description = "A terminal take on the solo dungeon-crawling card game Scoundrel, built with MinUI."
 
 [dependencies]
-minui = "0.6.3"
-rand = "0.8"
+minui = "0.8.2"
+rand = "0.10"
+toml = { version = "1", default-features = false, features = ["parse", "display", "serde", "std"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
