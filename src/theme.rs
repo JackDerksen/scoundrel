@@ -160,10 +160,65 @@ impl Suits {
     }
 }
 
+/// The pattern on the backs of the cards.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CardBack {
+    /// Diagonal diamonds with a suit in the middle.
+    #[default]
+    Lattice,
+    /// Fine graph-paper lines.
+    Grid,
+    /// Nested rounded frames around a suit.
+    Frames,
+    /// Rows of rolling waves.
+    Waves,
+    /// A field of dots around a suit.
+    Dots,
+    /// Widely spaced diagonal stripes.
+    Stripes,
+}
+
+impl CardBack {
+    pub const ALL: [CardBack; 6] = [
+        CardBack::Lattice,
+        CardBack::Grid,
+        CardBack::Frames,
+        CardBack::Waves,
+        CardBack::Dots,
+        CardBack::Stripes,
+    ];
+
+    pub const fn name(self) -> &'static str {
+        match self {
+            CardBack::Lattice => "lattice",
+            CardBack::Grid => "grid",
+            CardBack::Frames => "frames",
+            CardBack::Waves => "waves",
+            CardBack::Dots => "dots",
+            CardBack::Stripes => "stripes",
+        }
+    }
+
+    /// `Some(None)` for "random".
+    pub fn parse(s: &str) -> Option<Option<CardBack>> {
+        if s == "random" {
+            return Some(None);
+        }
+        Self::ALL.into_iter().find(|b| b.name() == s).map(Some)
+    }
+
+    /// A random design, never `not` (so two runs in a row look different).
+    pub fn random(not: Option<CardBack>) -> CardBack {
+        let choices: Vec<CardBack> = Self::ALL.into_iter().filter(|&b| Some(b) != not).collect();
+        choices[rand::random_range(0..choices.len())]
+    }
+}
+
 /// Every colour (and suit glyph) the game draws with, fully resolved.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Theme {
     pub suits: Suits,
+    pub back: CardBack,
     pub canvas: Rgb,
     pub text: Rgb,
     pub text_muted: Rgb,
@@ -259,6 +314,7 @@ impl Theme {
 
         let mut theme = Theme {
             suits: Suits::default(),
+            back: CardBack::default(),
             canvas: bg,
             text: fg,
             text_muted: fg.mix(bg, 0.33),
@@ -406,7 +462,17 @@ pub fn default_config_toml() -> String {
     out.push_str(
         "# Suit glyphs: \"auto\" (Nerd Font icons in Ghostty and WezTerm), \"nerd\" or \"unicode\".\n",
     );
-    out.push_str("# suits = \"auto\"\n\n");
+    out.push_str("# suits = \"auto\"\n");
+    let backs: Vec<String> = CardBack::ALL
+        .iter()
+        .map(|b| format!("\"{}\"", b.name()))
+        .collect();
+    let _ = writeln!(
+        out,
+        "# Card backs: \"random\" (a new one each run) or one of {}.",
+        backs.join(", ")
+    );
+    out.push_str("# card_back = \"random\"\n\n");
     out.push_str("# Colours are \"#RRGGBB\" strings or 0xRRGGBB numbers.\n");
     out.push_str("[theme]\n# Palette, using Cloak's role names.\n");
     for (name, color) in PALETTE {

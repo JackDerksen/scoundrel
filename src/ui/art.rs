@@ -3,7 +3,7 @@
 use crate::card::{Card, Suit};
 
 use super::canvas::{Canvas, Rect};
-use crate::theme::{Rgb, Theme};
+use crate::theme::{CardBack, Rgb, Theme};
 
 // ---- Fonts ----
 
@@ -319,23 +319,97 @@ fn draw_back_pattern(
     fade: &dyn Fn(Rgb) -> Rgb,
 ) {
     let pattern = fade(th.card_back_pattern);
-    for yy in y + 1..y + h - 1 {
-        for xx in x + 1..x + w - 1 {
-            let ch = if (xx - x + yy - y) % 2 == 0 {
+    // Interior size; every card size has odd dimensions, so patterns can be symmetric.
+    let (iw, ih) = (w - 2, h - 2);
+    for r in 0..ih {
+        for c in 0..iw {
+            let ch = back_cell(th.back, c, r, iw, ih);
+            if ch != ' ' {
+                canvas.put(x + 1 + c, y + 1 + r, ch, pattern);
+            }
+        }
+    }
+    let medallion = matches!(
+        th.back,
+        CardBack::Lattice | CardBack::Frames | CardBack::Dots
+    );
+    if medallion && w >= 5 {
+        let (cx, cy) = (x + w / 2, y + h / 2);
+        if th.back == CardBack::Dots {
+            // Clear a little room around the suit so it doesn't sit among the dots.
+            canvas.put(cx - 1, cy, ' ', pattern);
+            canvas.put(cx + 1, cy, ' ', pattern);
+        }
+        canvas.put(cx, cy, th.suit(Suit::Diamonds), fade(th.light_gray));
+    }
+}
+
+/// The pattern glyph at column `c`, row `r` of a card back's `iw`×`ih` interior.
+fn back_cell(back: CardBack, c: i32, r: i32, iw: i32, ih: i32) -> char {
+    match back {
+        CardBack::Lattice => {
+            if (c + r) % 2 == 0 {
                 '╱'
             } else {
                 '╲'
-            };
-            canvas.put(xx, yy, ch, pattern);
+            }
         }
-    }
-    if w >= 5 {
-        canvas.put(
-            x + w / 2,
-            y + h / 2,
-            th.suit(Suit::Diamonds),
-            fade(th.light_gray),
-        );
+        CardBack::Grid => match (r % 2 == 0, c % 2 == 0) {
+            (true, true) => '┼',
+            (true, false) => '─',
+            (false, true) => '│',
+            (false, false) => ' ',
+        },
+        CardBack::Frames => {
+            let d = c.min(r).min(iw - 1 - c).min(ih - 1 - r);
+            if d % 2 == 1 {
+                return ' ';
+            }
+            let (left, right, top, bottom) = (d, iw - 1 - d, d, ih - 1 - d);
+            if top == bottom {
+                '─'
+            } else if left == right {
+                '│'
+            } else {
+                match (c == left, c == right, r == top, r == bottom) {
+                    (true, _, true, _) => '╭',
+                    (_, true, true, _) => '╮',
+                    (true, _, _, true) => '╰',
+                    (_, true, _, true) => '╯',
+                    (_, _, true, _) | (_, _, _, true) => '─',
+                    _ => '│',
+                }
+            }
+        }
+        CardBack::Waves => {
+            // Two-row waves with a blank row between them, centred, so none is cut off.
+            let waves = (ih + 1) / 3;
+            let top = (ih - (3 * waves - 1)) / 2;
+            let row = r - top;
+            if row < 0 || row >= 3 * waves - 1 || row % 3 == 2 {
+                return ' ';
+            }
+            match (row % 3 == 0, c % 2 == 0) {
+                (true, true) => '╭',
+                (true, false) => '╮',
+                (false, true) => '╯',
+                (false, false) => '╰',
+            }
+        }
+        CardBack::Dots => {
+            if (c + r) % 2 == 0 {
+                '·'
+            } else {
+                ' '
+            }
+        }
+        CardBack::Stripes => {
+            if (c - r).rem_euclid(3) == 0 {
+                '╲'
+            } else {
+                ' '
+            }
+        }
     }
 }
 

@@ -5,13 +5,15 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::theme::{Suits, Theme};
+use crate::theme::{CardBack, Suits, Theme};
 
 #[derive(Clone, Debug, Default)]
 pub struct Config {
     pub reduced_motion: bool,
     /// `None` means detect from the terminal.
     pub suits: Option<Suits>,
+    /// `None` means a random design each run.
+    pub card_back: Option<CardBack>,
     pub theme: Theme,
 }
 
@@ -63,13 +65,22 @@ pub fn parse(text: &str) -> Result<Config, String> {
                     .and_then(Suits::parse)
                     .ok_or("suits: expected \"auto\", \"nerd\" or \"unicode\"")?;
             }
+            "card_back" => {
+                config.card_back = value.as_str().and_then(CardBack::parse).ok_or_else(|| {
+                    let names: Vec<&str> = CardBack::ALL.iter().map(|b| b.name()).collect();
+                    format!(
+                        "card_back: expected \"random\" or one of {}",
+                        names.join(", ")
+                    )
+                })?;
+            }
             "theme" => {
                 let theme = value.as_table().ok_or("theme: expected a table")?;
                 config.theme = Theme::from_toml(theme)?;
             }
             _ => {
                 return Err(format!(
-                    "{key}: unknown setting (expected reduced_motion, suits or [theme])"
+                    "{key}: unknown setting (expected reduced_motion, suits, card_back or [theme])"
                 ));
             }
         }
@@ -122,7 +133,22 @@ mod tests {
         let config = parse(&uncommented).unwrap();
         assert!(!config.reduced_motion);
         assert_eq!(config.suits, None);
+        assert_eq!(config.card_back, None);
         assert_eq!(config.theme, Theme::default());
+    }
+
+    #[test]
+    fn card_back_setting() {
+        assert_eq!(
+            parse("card_back = \"waves\"").unwrap().card_back,
+            Some(CardBack::Waves)
+        );
+        assert_eq!(parse("card_back = \"random\"").unwrap().card_back, None);
+        let err = parse("card_back = \"plaid\"").err().unwrap();
+        assert!(err.contains("lattice") && err.contains("stripes"), "{err}");
+        for b in CardBack::ALL {
+            assert_ne!(CardBack::random(Some(b)), b);
+        }
     }
 
     #[test]

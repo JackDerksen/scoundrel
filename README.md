@@ -106,6 +106,8 @@ Animations finish the moment you press a key, so fast players never have to wait
   Solid red is damage you take either way. Dotted red is the extra damage you'd take bare-handed.
   The right edge shows where you'd end up: `→ 13 or 6`, weapon first.
 - **The weapon fan** shows your weapon, the monsters it has slain, and the limit it's down to.
+- **The deck** gets a new back design every run: lattice, grid, frames, waves, dots or stripes.
+  Got a favourite? Pin it with `card_back` in the config.
 
 ## Your terminal
 
@@ -133,6 +135,7 @@ A config looks like this:
 ```toml
 reduced_motion = false
 suits = "auto"   # "nerd" for Nerd Font card icons, "unicode" for ♠ ♣ ♦ ♥
+card_back = "random"   # or "lattice", "grid", "frames", "waves", "dots", "stripes"
 
 [theme]
 # The palette, using Cloak's role names:

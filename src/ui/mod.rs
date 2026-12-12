@@ -21,7 +21,7 @@ use crate::game::{
 };
 
 use crate::config::Config;
-use crate::theme::{Rgb, Theme};
+use crate::theme::{CardBack, Rgb, Theme};
 use anim::{Anchor, Cue, Floater, Motion, Pulse, Sprite, approach};
 use canvas::{Canvas, Rect};
 use layout::MAX_FANNED;
@@ -107,7 +107,8 @@ pub struct App {
 impl App {
     pub fn new(config: Config) -> Self {
         let clock = Instant::now();
-        let theme = config.theme;
+        let mut theme = config.theme;
+        theme.back = config.card_back.unwrap_or_else(|| CardBack::random(None));
         let reduced_motion = config.reduced_motion;
         let mut app = Self {
             config,
@@ -529,10 +530,15 @@ impl App {
         let th = self.theme;
         let config = self.config.clone();
         let clock = self.clock;
+        let last_back = self.theme.back;
         *self = Self {
             canvas: std::mem::replace(&mut self.canvas, Canvas::new()),
             ..Self::new(config)
         };
+        // A fresh deck design for every run, never the one just played with.
+        if self.config.card_back.is_none() {
+            self.theme.back = CardBack::random(Some(last_back));
+        }
         self.clock = clock;
         self.tick_clock();
         self.last_tick = self.now;
