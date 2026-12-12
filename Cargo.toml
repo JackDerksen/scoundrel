@@ -6,7 +6,7 @@ rust-version = "1.88"
 description = "A terminal take on the solo dungeon-crawling card game Scoundrel, built with MinUI."
 
 [dependencies]
-minui = "0.8.2"
+minui = "0.9.0"
 rand = "0.10"
 toml = { version = "1", default-features = false, features = ["parse", "display", "serde", "std"] }
 
