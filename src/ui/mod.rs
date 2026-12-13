@@ -531,13 +531,19 @@ impl App {
         let config = self.config.clone();
         let clock = self.clock;
         let last_back = self.theme.back;
+        let from_title = self.screen == Screen::Title;
         *self = Self {
             canvas: std::mem::replace(&mut self.canvas, Canvas::new()),
             ..Self::new(config)
         };
-        // A fresh deck design for every run, never the one just played with.
+        // The first run keeps the design the title screen showed; every later run gets a
+        // fresh one, never the one just played with.
         if self.config.card_back.is_none() {
-            self.theme.back = CardBack::random(Some(last_back));
+            self.theme.back = if from_title {
+                last_back
+            } else {
+                CardBack::random(Some(last_back))
+            };
         }
         self.clock = clock;
         self.tick_clock();
