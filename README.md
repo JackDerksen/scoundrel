@@ -11,7 +11,7 @@ runs end with you face-down on the dungeon floor, but that's half the fun!
 </p>
 
 <p align="center">
-  <img src="assets/mid-room.png" alt="A run in room 3: the health bar previews a potion, and a 5 of diamonds sits under the two monsters it has slain" width="100%">
+  <img src="assets/mid-room.png" alt="A run in room 5: pointing at a 2 of spades previews 14 or 12 health, and a 9 of diamonds sits under the queen and 10 it has slain" width="100%">
 </p>
 
 ## Quick start
