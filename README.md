@@ -79,7 +79,8 @@ heals nothing and is gone.
 
 - **Survive the whole deck** and your score is the health you have left. If you finish at full
   health and your last card was a potion, its value is added on top.
-- **Hit 0 health** and your score is minus the strength of every monster still in the dungeon.
+- **Hit 0 health** and your score is your final health, which a big hit can push below zero,
+  minus the strength of every monster still in the dungeon. Overkill counts against you.
 
 ## Controls
 
