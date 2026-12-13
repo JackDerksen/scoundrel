@@ -182,6 +182,14 @@ table can be pasted under `[theme]` as it is, or Cloak can write Scoundrel's the
   wasted anyway.
 - **Keep an eye on the aces.** The two black aces hit for 14. Know whether they're still out there.
 
+## More card games
+
+Scoundrel has two siblings for your terminal, built on the same engine:
+
+- **[Solitaire](https://github.com/JackDerksen/solitaire)**, the classic Klondike: build every
+  suit from ace to king, with hints, undo and drag and drop.
+- **Golf**, a quick patience game: clear seven columns onto one pile, a rank up or down at a time.
+
 ## Credits
 
 Scoundrel the card game was designed by Zach Gage and Kurt Bieg. This is an unofficial terminal
