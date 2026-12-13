@@ -188,7 +188,8 @@ Scoundrel has two siblings for your terminal, built on the same engine:
 
 - **[Solitaire](https://github.com/JackDerksen/solitaire)**, the classic Klondike: build every
   suit from ace to king, with hints, undo and drag and drop.
-- **Golf**, a quick patience game: clear seven columns onto one pile, a rank up or down at a time.
+- **[Golf](https://github.com/JackDerksen/golf)**, a quick patience game: clear seven columns onto
+  one pile, a rank up or down at a time.
 
 ## Credits
 
