@@ -6,7 +6,9 @@ use std::f32::consts::PI;
 use crate::card::{Card, Kind, Suit};
 use crate::game::{MAX_HEALTH, Phase, Preview};
 
-use super::anim::{Anchor, Motion, Sprite, clamp01, ease_in_out_cubic, ease_out_cubic, lerp};
+use super::anim::{
+    Anchor, Motion, Sprite, clamp01, ease_in_out_cubic, ease_out_cubic, flight_y, lerp,
+};
 use super::art::{self, CardLook, CardSize};
 use super::canvas::Rect;
 use super::layout::{LOG_LINES, Layout, MAX_FANNED};
@@ -157,6 +159,31 @@ impl App {
         }
     }
 
+    /// Use the existing header row so compact tables keep all their card space.
+    fn draw_progress(&mut self, l: &Layout, label: &str, done: usize, total: usize) {
+        let th = self.theme;
+        let c = l.content;
+        let cx = c.x + c.w / 2;
+        let y = l.header_y;
+        let caption = format!("{label} {done:2}/{total}");
+        // Reserve 22 cells on each side for the title and counters.
+        let width = (c.w - 44 - caption.len() as i32 - 2).min(18);
+        if width >= 6 {
+            let x = cx - (width + 2 + caption.len() as i32) / 2;
+            let filled = done * width as usize / total;
+            for i in 0..width {
+                let (ch, colour) = if i < filled as i32 {
+                    ('━', th.highlight)
+                } else {
+                    ('─', th.mid_gray)
+                };
+                self.canvas.put(x + i, y, ch, colour);
+            }
+            self.canvas.text(x + width + 2, y, &caption, th.text_muted);
+        }
+        self.draw_rule(c.x, y + 1, c.w);
+    }
+
     fn draw_too_small(&mut self) {
         let th = self.theme;
         let (w, h) = (self.canvas.width(), self.canvas.height());
@@ -288,7 +315,8 @@ impl App {
         let rx = c.right() - room.len() as i32;
         self.canvas.text_bold(rx, l.header_y, &room, th.text);
         self.canvas.text(rx - 5, l.header_y, "room", th.text_subtle);
-        self.draw_rule(c.x, l.header_y + 1, c.w);
+        let remaining = self.game.deck_len() + self.game.room().iter().flatten().count();
+        self.draw_progress(l, "cleared", 44usize.saturating_sub(remaining), 44);
 
         self.draw_health(l);
         // A thin divider between the room and the weapon area, drawn first so cards in
@@ -590,7 +618,8 @@ impl App {
                 let (dx, dy) = l.deck;
                 let m = ease_out_cubic(clamp01(p / 0.65));
                 let x = lerp(dx as f32, sx as f32, m).round() as i32;
-                let y = lerp(dy as f32, sy as f32, m).round() as i32;
+                let y = flight_y(dy as f32, sy as f32, (sx - dx) as f32, m).round() as i32;
+                let y = y.max(l.hp_y + 1);
                 art::draw_card(&mut self.canvas, &th, x, y, size, card, flip_look(p, 0.55));
                 continue;
             }
@@ -677,12 +706,12 @@ impl App {
             Motion::Fly => {
                 let m = ease_in_out_cubic(p);
                 x = lerp(fx, tx, m);
-                y = lerp(fy, ty, m);
+                y = flight_y(fy, ty, tx - fx, m).max((l.hp_y + 1) as f32);
             }
             Motion::FlyFaceDown => {
                 let m = ease_in_out_cubic(p);
                 x = lerp(fx, tx, m);
-                y = lerp(fy, ty, m);
+                y = flight_y(fy, ty, tx - fx, m).max((l.hp_y + 1) as f32);
                 look.squash = (PI * p).cos().abs();
                 look.face_up = p < 0.5;
             }
@@ -896,22 +925,31 @@ impl App {
             .map(|(a, _)| a);
         let label = |action: Action, normal: &'static str| -> (&'static str, Option<Rgb>) {
             if confirm == Some(action) {
-                ("again to confirm", Some(th.warning))
+                ("again", Some(th.warning))
             } else {
                 (normal, None)
             }
         };
+        let (replay, replay_color) = label(Action::Replay, "replay");
         let (restart, restart_color) = label(Action::NewGame, "new run");
         let (quit, quit_color) = label(Action::Quit, "quit");
 
         let buttons = [
             Button::new("1-4", "play", Action::Confirm).enabled(playing),
-            Button::new("s", "skip room", Action::Skip).enabled(playing && self.game.can_skip()),
+            Button::new("s", "skip", Action::Skip).enabled(playing && self.game.can_skip()),
             Button::new("?", "rules", Action::ToggleRules),
+            Button::new("p", replay, Action::Replay).color(replay_color),
             Button::new("r", restart, Action::NewGame).color(restart_color),
             Button::new("q", quit, Action::Quit).color(quit_color),
         ];
-        let gap = 3;
+        // Keep spacing stable when a button changes to its confirmation prompt.
+        let gap = if c.w >= 76 {
+            3
+        } else if c.w >= 70 {
+            2
+        } else {
+            1
+        };
         let mut x = c.x;
         for b in &buttons {
             x += self.draw_button(x, l.footer_y, b) + gap;
@@ -927,7 +965,39 @@ impl App {
 
     // ---- Overlays ----
 
+    /// Two staggered pairs of bursts behind the victory panel.
+    fn draw_sparks(&mut self, panel: Rect, t: f32) {
+        let th = self.theme;
+        for burst in 0..4 {
+            let p = t - 0.15 * burst as f32;
+            if !(0.0..1.0).contains(&p) {
+                continue;
+            }
+            let x = if burst % 2 == 0 {
+                panel.x
+            } else {
+                panel.right() - 1
+            };
+            let y = panel.y + if burst < 2 { 4 } else { panel.h - 5 };
+            for i in 0..18 {
+                let angle = std::f32::consts::TAU * i as f32 / 18.0;
+                let radius = ease_out_cubic(p) * (5 + i % 4) as f32;
+                let dx = 2.0 * radius * angle.cos();
+                let dy = radius * angle.sin() + 6.0 * p * p;
+                let colour = [th.highlight, th.text, th.card_focus][i % 3];
+                let ch = if p < 0.4 { '✦' } else { '·' };
+                self.canvas.put(
+                    x + dx.round() as i32,
+                    y + dy.round() as i32,
+                    ch,
+                    colour.mix(th.canvas, p * p),
+                );
+            }
+        }
+    }
+
     fn draw_result(&mut self) {
+        self.hits.clear();
         let th = self.theme;
         let Some(start) = self.result_start else {
             return;
@@ -943,6 +1013,9 @@ impl App {
         let px = (w - pw) / 2;
         let py = (h - ph) / 2 + ((1.0 - a) * 2.0).round() as i32;
         let panel = Rect::new(px, py, pw, ph);
+        if !self.config.reduced_motion && self.game.phase() == Phase::Won {
+            self.draw_sparks(panel, t);
+        }
         art::draw_panel(&mut self.canvas, panel, th.surface, th.mid_gray);
         let cx = px + pw / 2;
 
@@ -1006,7 +1079,8 @@ impl App {
             cx,
             py + 15,
             &[
-                Button::new("enter", "play again", Action::NewGame),
+                Button::new("enter", "new run", Action::NewGame),
+                Button::new("p", "replay", Action::Replay),
                 Button::new("q", "quit", Action::Quit),
             ],
         );
@@ -1083,7 +1157,7 @@ impl App {
             vec![],
             vec![
                 span("Keys     ", t),
-                span("1-4 play   ←/→ enter select   s skip   r restart", m),
+                span("1-4 play   ←/→ select   s skip   p replay   r new run", m),
             ],
         ];
         let pw = 76.min(w - 2);

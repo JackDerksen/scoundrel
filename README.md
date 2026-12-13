@@ -93,6 +93,7 @@ Everything works with the keyboard or the mouse.
 | `w` / `b` | Fight with your weapon or bare-handed, when asked (`Esc` backs out) |
 | `s` | Skip the room |
 | `?` | Rules |
+| `p` | Replay the same dungeon from the beginning (press twice during play to confirm) |
 | `r` | New run (press twice, so you don't throw away a good run) |
 | `q` | Quit (also press twice) |
 | `Ctrl+C` / `Ctrl+Q` | Quit right away |

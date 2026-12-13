@@ -95,6 +95,7 @@ pub enum Preview {
     Wasted,
 }
 
+#[derive(Clone)]
 pub struct Game {
     deck: VecDeque<Card>,
     room: [Option<Card>; ROOM_SIZE],

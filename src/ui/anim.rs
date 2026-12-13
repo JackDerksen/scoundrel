@@ -12,6 +12,12 @@ pub fn lerp(a: f32, b: f32, t: f32) -> f32 {
     a + (b - a) * t
 }
 
+/// Lift longer throws higher, with zero lift at either endpoint.
+pub fn flight_y(from: f32, to: f32, dx: f32, t: f32) -> f32 {
+    let lift = (dx.abs() / 14.0).min(3.0);
+    lerp(from, to, t) - lift * 4.0 * t * (1.0 - t)
+}
+
 pub fn ease_out_cubic(t: f32) -> f32 {
     1.0 - (1.0 - clamp01(t)).powi(3)
 }
