@@ -104,7 +104,7 @@ const NEUTRAL_MIX: [(&str, f32); 7] = [
 ];
 
 /// The game's colour roles, each defaulting to a palette role (or a blend of two).
-pub const ROLES: [(&str, &str); 16] = [
+pub const ROLES: [(&str, &str); 19] = [
     ("text_muted", "foreground 33% towards background"),
     ("text_subtle", "foreground 46% towards background"),
     ("shadow", "background darkened (30% dark themes, 10% light)"),
@@ -121,6 +121,9 @@ pub const ROLES: [(&str, &str); 16] = [
     ("heal", "the potion colour"),
     ("warning", "orange"),
     ("highlight", "purple"),
+    ("progress_start", "light_gray"),
+    ("progress_end", "purple"),
+    ("progress_empty", "dark_gray"),
 ];
 
 /// Which glyphs draw the card suits.
@@ -242,6 +245,11 @@ pub struct Theme {
     pub warning: Rgb,
     /// The title's one-off shimmer.
     pub highlight: Rgb,
+    /// The progress squares in the header fill from one colour to the other.
+    pub progress_start: Rgb,
+    pub progress_end: Rgb,
+    /// The squares still to fill.
+    pub progress_empty: Rgb,
 }
 
 impl Default for Theme {
@@ -345,6 +353,9 @@ impl Theme {
             heal: p("purple"),
             warning: p("orange"),
             highlight: p("purple"),
+            progress_start: p("light_gray"),
+            progress_end: p("purple"),
+            progress_empty: p("dark_gray"),
         };
 
         let mut heal_set = false;
@@ -378,6 +389,9 @@ impl Theme {
                 }
                 "warning" => &mut theme.warning,
                 "highlight" => &mut theme.highlight,
+                "progress_start" => &mut theme.progress_start,
+                "progress_end" => &mut theme.progress_end,
+                "progress_empty" => &mut theme.progress_empty,
                 _ => {
                     return Err(format!(
                         "{path}: unknown role (expected one of: {})",
@@ -499,6 +513,9 @@ pub fn default_config_toml() -> String {
         theme.heal,
         theme.warning,
         theme.highlight,
+        theme.progress_start,
+        theme.progress_end,
+        theme.progress_empty,
     ];
     for ((name, default), color) in ROLES.iter().zip(values) {
         let entry = format!("{name} = \"{color}\"");

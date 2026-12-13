@@ -159,25 +159,25 @@ impl App {
         }
     }
 
-    /// Use the existing header row so compact tables keep all their card space.
-    fn draw_progress(&mut self, l: &Layout, label: &str, done: usize, total: usize) {
+    /// A row of squares in the header, stretched or squeezed to fill the gap between the title
+    /// (`left` cells) and the counters (`right` cells, the widest they get, so the row keeps its
+    /// size as they grow). The squares fill from left to right, revealing a gradient that spans
+    /// the whole row, and the square being filled fades in so every card counts.
+    fn draw_progress(&mut self, l: &Layout, bar: Progress) {
+        const GAP: i32 = 4;
         let th = self.theme;
         let c = l.content;
-        let cx = c.x + c.w / 2;
         let y = l.header_y;
-        let caption = format!("{label} {done:2}/{total}");
-        // Reserve 22 cells on each side for the title and counters.
-        let width = (c.w - 44 - caption.len() as i32 - 2).min(18);
-        if width >= 6 {
-            let x = cx - (width + 2 + caption.len() as i32) / 2;
-            let filled = done * width as usize / total;
+        let caption = format!("{} {:2}/{}", bar.label, bar.done, bar.total);
+        let x = c.x + bar.left + GAP;
+        let width = c.right() - bar.right - GAP - x - caption.len() as i32 - 2;
+        if width >= 4 {
+            let filled = bar.done.min(bar.total) as f32 / bar.total.max(1) as f32 * width as f32;
             for i in 0..width {
-                let (ch, colour) = if i < filled as i32 {
-                    ('━', th.highlight)
-                } else {
-                    ('─', th.mid_gray)
-                };
-                self.canvas.put(x + i, y, ch, colour);
+                let along = i as f32 / (width - 1) as f32;
+                let full = th.progress_start.mix(th.progress_end, along);
+                let colour = th.progress_empty.mix(full, clamp01(filled - i as f32));
+                self.canvas.put(x + i, y, '■', colour);
             }
             self.canvas.text(x + width + 2, y, &caption, th.text_muted);
         }
@@ -316,7 +316,17 @@ impl App {
         self.canvas.text_bold(rx, l.header_y, &room, th.text);
         self.canvas.text(rx - 5, l.header_y, "room", th.text_subtle);
         let remaining = self.game.deck_len() + self.game.room().iter().flatten().count();
-        self.draw_progress(l, "cleared", 44usize.saturating_sub(remaining), 44);
+        self.draw_progress(
+            l,
+            Progress {
+                label: "cleared",
+                done: 44usize.saturating_sub(remaining),
+                total: 44,
+                left: "S C O U N D R E L".len() as i32,
+                // "room 15"
+                right: 7,
+            },
+        );
 
         self.draw_health(l);
         // A thin divider between the room and the weapon area, drawn first so cards in
@@ -935,8 +945,7 @@ impl App {
         let (quit, quit_color) = label(Action::Quit, "quit");
 
         let buttons = [
-            Button::new("1-4", "play", Action::Confirm).enabled(playing),
-            Button::new("s", "skip", Action::Skip).enabled(playing && self.game.can_skip()),
+            Button::new("s", "skip room", Action::Skip).enabled(playing && self.game.can_skip()),
             Button::new("?", "rules", Action::ToggleRules),
             Button::new("p", replay, Action::Replay).color(replay_color),
             Button::new("r", restart, Action::NewGame).color(restart_color),
@@ -1197,4 +1206,14 @@ fn flip_look(p: f32, flip_at: f32) -> CardLook {
         squash: (PI * q).cos().abs(),
         ..CardLook::up()
     }
+}
+
+/// What the header's progress row shows, and the room around it.
+struct Progress<'a> {
+    label: &'a str,
+    done: usize,
+    total: usize,
+    /// Cells taken by the title on the left and the counters on the right.
+    left: i32,
+    right: i32,
 }

@@ -159,8 +159,9 @@ damage = "#FB4934"
   for a consistent theme, light or dark.
 - **Roles** are `monster`, `weapon`, `potion`, `heal`, `damage`, `warning`, `highlight`,
   `text_muted`, `text_subtle`, `shadow`, `rule`, `card_face`, `card_back`, `card_back_pattern`,
-  `card_border` and `card_focus`. By default monsters use `foreground`, weapons `blue`, potions
-  and healing `purple`, damage `red` and warnings `orange`.
+  `card_border`, `card_focus`, `progress_start`, `progress_end` and `progress_empty`. By default
+  monsters use `foreground`, weapons `blue`, potions and healing `purple`, damage `red` and warnings
+  `orange`, and the header's progress squares fill from `light_gray` to `purple` over `dark_gray`.
 - **Changes** take effect the next time you start the game. A broken config stops Scoundrel
   before the game opens, with a message naming the file and the key at fault.
 
