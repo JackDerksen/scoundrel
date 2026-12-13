@@ -1,6 +1,6 @@
 //! Card rendering and block-letter fonts.
 
-use crate::card::{Card, Suit};
+use crate::card::Card;
 
 use super::canvas::{Canvas, Rect};
 use crate::theme::{CardBack, Rgb, Theme};
@@ -329,18 +329,10 @@ fn draw_back_pattern(
             }
         }
     }
-    let medallion = matches!(
-        th.back,
-        CardBack::Lattice | CardBack::Frames | CardBack::Dots
-    );
-    if medallion && w >= 5 {
-        let (cx, cy) = (x + w / 2, y + h / 2);
-        if th.back == CardBack::Dots {
-            // Clear a little room around the suit so it doesn't sit among the dots.
-            canvas.put(cx - 1, cy, ' ', pattern);
-            canvas.put(cx + 1, cy, ' ', pattern);
-        }
-        canvas.put(cx, cy, th.suit(Suit::Diamonds), fade(th.light_gray));
+    // Frames gets a ring at its centre; the other designs are plain. ○ is in Geist Mono
+    // and most terminal fonts, so it doesn't fall back to a mismatched font.
+    if th.back == CardBack::Frames && w >= 5 {
+        canvas.put(x + w / 2, y + h / 2, '○', fade(th.light_gray));
     }
 }
 

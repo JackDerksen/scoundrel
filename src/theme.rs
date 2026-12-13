@@ -163,16 +163,16 @@ impl Suits {
 /// The pattern on the backs of the cards.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CardBack {
-    /// Diagonal diamonds with a suit in the middle.
+    /// Diagonal diamonds.
     #[default]
     Lattice,
     /// Fine graph-paper lines.
     Grid,
-    /// Nested rounded frames around a suit.
+    /// Nested rounded frames around a ring.
     Frames,
     /// Rows of rolling waves.
     Waves,
-    /// A field of dots around a suit.
+    /// A field of dots.
     Dots,
     /// Widely spaced diagonal stripes.
     Stripes,
